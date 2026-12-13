@@ -36,13 +36,6 @@ RegisterKeyMapping(
   config.general.toggleKey,
 );
 
-setTimeout(() => {
-  emit(
-    'chat:addSuggestion',
-    `/${config.general.toggleCommand}`,
-    'Toggle displaying your cellphone',
-  );
-}, 1000);
 
 const getCurrentGameTime = () => {
   let hour: string | number = GetClockHours();
@@ -101,24 +94,15 @@ onNet('forge-npwd:client:deviceBlocked', async () => {
  *  Register Command and Keybinding
  *
  * * * * * * * * * * * * */
-RegisterCommand(
-  config.general.toggleCommand,
-  async () => {
-    //-- Toggles Phone
-    // Check to see if the phone is marked as disabled
-    if (!global.isPhoneDisabled && !IsPauseMenuActive()) await togglePhone();
-  },
-  false,
-);
+on('forge-npwd:internal:togglePhone', async () => {
+  if (!global.isPhoneDisabled && !IsPauseMenuActive()) await togglePhone();
+});
 
-RegisterCommand(
-  'phone:restart',
-  async () => {
-    await hidePhone();
-    sendMessage('PHONE', 'phoneRestart', {});
-  },
-  false,
-);
+on('forge-npwd:internal:restartPhone', async () => {
+  await hidePhone();
+  sendMessage('PHONE', 'phoneRestart', {});
+});
+emit('forge-npwd:internal:registerPhoneCommands', config.general.toggleCommand);
 
 /* * * * * * * * * * * * *
  *

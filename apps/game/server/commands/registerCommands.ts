@@ -52,5 +52,7 @@ const npwdDebugDumpCommand = async (src: number): Promise<void> => {
 };
 
 export const registerCommands = (): void => {
-  RegisterCommand('forge-npwd-debug-dump', npwdDebugDumpCommand, false);
+  on('forge-npwd:internal:debugDump', (src: number) => {
+    if (GetInvokingResource() === GetCurrentResourceName()) void npwdDebugDumpCommand(src);
+  });
 };
